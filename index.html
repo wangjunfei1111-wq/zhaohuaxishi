@@ -1,0 +1,2140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>朝花夕拾 · 今日拾得</title>
+<script src="https://cdn.jsdelivr.net/npm/fuzzball@2.1.0/dist/fuzzball.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════════
+   朝花夕拾 v2.0 — 全局变量 & 主题
+═══════════════════════════════════════════════ */
+:root {
+  --bg:        #fdf6e3;
+  --bg2:       #f5ead0;
+  --bg3:       #ede0c4;
+  --ink:       #2c1a0e;
+  --ink2:      #5c3d1e;
+  --ink3:      #8b6340;
+  --gold:      #c8973a;
+  --gold2:     #e8b84b;
+  --red:       #b5451b;
+  --border:    #d4b896;
+  --border2:   #c9a87a;
+  --blue-soft: #e8f0f8;
+  --amber-soft:#fef3e2;
+  --green-soft:#e8f5e9;
+  --shadow:    0 4px 24px rgba(44,26,14,.10);
+  --shadow2:   0 8px 40px rgba(44,26,14,.15);
+  --radius:    12px;
+  --radius2:   20px;
+  --font-serif: 'Georgia', 'Noto Serif SC', 'STSong', serif;
+  --font-sans:  'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --transition: .28s cubic-bezier(.4,0,.2,1);
+}
+
+/* 夜读主题 */
+[data-theme="night"] {
+  --bg:        #1a1a2e;
+  --bg2:       #16213e;
+  --bg3:       #0f3460;
+  --ink:       #e8d5b7;
+  --ink2:      #c9a87a;
+  --ink3:      #8b7355;
+  --gold:      #e8b84b;
+  --gold2:     #ffd700;
+  --red:       #e07b54;
+  --border:    #2d4a6e;
+  --border2:   #3d6a9e;
+  --blue-soft: #1e2d4a;
+  --amber-soft:#2a2010;
+  --green-soft:#1a2a1a;
+  --shadow:    0 4px 24px rgba(0,0,0,.4);
+  --shadow2:   0 8px 40px rgba(0,0,0,.5);
+}
+
+/* 水墨主题 */
+[data-theme="ink"] {
+  --bg:        #f8f8f6;
+  --bg2:       #efefed;
+  --bg3:       #e0e0de;
+  --ink:       #1a1a1a;
+  --ink2:      #3a3a3a;
+  --ink3:      #6a6a6a;
+  --gold:      #4a4a4a;
+  --gold2:     #2a2a2a;
+  --red:       #8b0000;
+  --border:    #c8c8c6;
+  --border2:   #a8a8a6;
+  --blue-soft: #f0f0f0;
+  --amber-soft:#f5f5f3;
+  --green-soft:#f0f0ee;
+  --shadow:    0 4px 24px rgba(0,0,0,.08);
+  --shadow2:   0 8px 40px rgba(0,0,0,.12);
+}
+
+/* ═══════════════════════════════════════════════
+   重置 & 基础
+═══════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  transition: background var(--transition), color var(--transition);
+  line-height: 1.7;
+}
+
+/* ═══════════════════════════════════════════════
+   顶栏
+═══════════════════════════════════════════════ */
+.topbar {
+  background: var(--ink);
+  color: var(--bg);
+  padding: 0 24px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  letter-spacing: 2px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.topbar-title { font-family: var(--font-serif); opacity: .85; }
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
+.theme-btn {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,.25);
+  color: var(--bg);
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: all var(--transition);
+}
+.theme-btn:hover, .theme-btn.active {
+  background: rgba(255,255,255,.15);
+  border-color: rgba(255,255,255,.5);
+}
+
+/* ═══════════════════════════════════════════════
+   主容器
+═══════════════════════════════════════════════ */
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 20px 60px;
+}
+
+/* ═══════════════════════════════════════════════
+   英雄区
+═══════════════════════════════════════════════ */
+.hero {
+  text-align: center;
+  padding: 48px 0 32px;
+  position: relative;
+}
+.hero-stamp {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 64px; height: 64px;
+  border: 2.5px solid var(--red);
+  border-radius: 6px;
+  color: var(--red);
+  font-size: 13px;
+  font-family: var(--font-serif);
+  letter-spacing: 2px;
+  line-height: 1.4;
+  transform: rotate(-8deg);
+  margin-bottom: 16px;
+  opacity: .9;
+  transition: transform var(--transition);
+}
+.hero-stamp:hover { transform: rotate(0deg) scale(1.05); }
+.hero h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(32px, 6vw, 48px);
+  color: var(--ink);
+  letter-spacing: 4px;
+  line-height: 1.2;
+  margin-bottom: 10px;
+}
+.hero h1 em {
+  font-style: normal;
+  color: var(--red);
+  font-size: 1.1em;
+}
+.hero-sub {
+  color: var(--ink3);
+  font-size: 14px;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+
+/* 今日推荐横幅 */
+.daily-banner {
+  background: linear-gradient(135deg, var(--bg2), var(--bg3));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin: 0 auto 32px;
+  max-width: 600px;
+  cursor: pointer;
+  transition: all var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.daily-banner::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--gold);
+}
+.daily-banner:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.daily-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.daily-text {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  color: var(--ink);
+  line-height: 1.6;
+}
+.daily-source {
+  font-size: 12px;
+  color: var(--ink3);
+  margin-top: 6px;
+}
+.daily-hint { font-size: 11px; color: var(--ink3); margin-top: 4px; opacity: .7; }
+
+/* ═══════════════════════════════════════════════
+   数据状态栏
+═══════════════════════════════════════════════ */
+.data-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--ink3);
+  margin-bottom: 20px;
+  padding: 10px 16px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  transition: all var(--transition);
+}
+.data-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--border2);
+  flex-shrink: 0;
+  transition: background var(--transition);
+}
+.data-dot.loading { background: var(--gold); animation: pulse 1.2s ease-in-out infinite; }
+.data-dot.ready   { background: #52c41a; }
+.data-dot.error   { background: var(--red); }
+.data-stats { margin-left: auto; display: flex; gap: 12px; }
+.stat-chip {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 2px 10px;
+  font-size: 11px;
+  color: var(--ink2);
+}
+
+/* ═══════════════════════════════════════════════
+   输入区
+═══════════════════════════════════════════════ */
+.input-card {
+  background: white;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius2);
+  padding: 24px;
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+  transition: all var(--transition);
+}
+[data-theme="night"] .input-card { background: var(--bg2); }
+[data-theme="ink"] .input-card { background: white; }
+
+.input-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--red);
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.input-label::before {
+  content: '';
+  display: inline-block;
+  width: 3px; height: 14px;
+  background: var(--red);
+  border-radius: 2px;
+}
+
+.textarea-wrap { position: relative; }
+#userInput {
+  width: 100%;
+  min-height: 110px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.7;
+  resize: vertical;
+  transition: all var(--transition);
+  outline: none;
+}
+#userInput:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(200,151,58,.12);
+}
+#userInput::placeholder { color: var(--ink3); opacity: .7; }
+
+.char-count {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  font-size: 11px;
+  color: var(--ink3);
+  opacity: .6;
+  pointer-events: none;
+}
+
+/* 情绪检测标签 */
+.mood-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  min-height: 28px;
+}
+.mood-chip {
+  background: var(--amber-soft);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 3px 12px;
+  font-size: 12px;
+  color: var(--ink2);
+  cursor: pointer;
+  transition: all var(--transition);
+  animation: fadeIn .3s ease;
+}
+.mood-chip:hover { background: var(--gold); color: white; border-color: var(--gold); }
+
+/* 类型筛选 */
+.type-filter {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.type-btn {
+  padding: 5px 14px;
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  background: transparent;
+  color: var(--ink2);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all var(--transition);
+  letter-spacing: .5px;
+}
+.type-btn.active {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+.type-btn:hover:not(.active) { border-color: var(--ink2); }
+
+/* 按钮组 */
+.btn-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.btn-primary {
+  background: var(--ink);
+  color: var(--bg);
+  border: none;
+  padding: 11px 28px;
+  border-radius: 30px;
+  font-size: 14px;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  letter-spacing: 1.5px;
+  transition: all var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0);
+  transition: background var(--transition);
+}
+.btn-primary:hover::after { background: rgba(255,255,255,.08); }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(44,26,14,.25); }
+.btn-primary:active { transform: translateY(0); }
+.btn-primary:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+.btn-secondary {
+  background: transparent;
+  color: var(--ink2);
+  border: 1.5px solid var(--border);
+  padding: 10px 18px;
+  border-radius: 30px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all var(--transition);
+  letter-spacing: .5px;
+}
+.btn-secondary:hover { border-color: var(--ink2); color: var(--ink); background: var(--bg2); }
+
+.status-text {
+  font-size: 12px;
+  color: var(--ink3);
+  margin-left: auto;
+  letter-spacing: .5px;
+}
+
+/* ═══════════════════════════════════════════════
+   加载进度条
+═══════════════════════════════════════════════ */
+.loading-bar {
+  height: 2px;
+  background: var(--border);
+  border-radius: 2px;
+  margin-bottom: 20px;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+.loading-bar.active { opacity: 1; }
+.loading-bar-inner {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--gold), var(--red));
+  border-radius: 2px;
+  transition: width .4s ease;
+}
+.loading-bar.active .loading-bar-inner { animation: loadingAnim 1.8s ease-in-out infinite; }
+
+/* ═══════════════════════════════════════════════
+   候选卡片区
+═══════════════════════════════════════════════ */
+.section {
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  transition: all .4s cubic-bezier(.4,0,.2,1);
+}
+.section.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.section-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 1px;
+}
+.section-title::before {
+  content: '▍';
+  color: var(--red);
+  margin-right: 6px;
+}
+.section-sub {
+  font-size: 12px;
+  color: var(--ink3);
+  margin-left: auto;
+}
+
+.candidates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.candidate-card {
+  background: white;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  cursor: pointer;
+  transition: all var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+[data-theme="night"] .candidate-card { background: var(--bg2); }
+
+.candidate-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--border2);
+  transition: background var(--transition);
+}
+.candidate-card:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+.candidate-card:hover::before { background: var(--gold); }
+.candidate-card.selected {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.candidate-card.selected::before { background: var(--ink); }
+
+.candidate-score {
+  position: absolute;
+  top: 12px; right: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: .5px;
+}
+.candidate-type-badge {
+  display: inline-block;
+  font-size: 10px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  margin-bottom: 6px;
+  letter-spacing: .5px;
+  font-weight: 600;
+}
+.badge-poem   { background: #fff3e0; color: #e65100; }
+.badge-prose  { background: #e8f5e9; color: #2e7d32; }
+.badge-quote  { background: #e3f2fd; color: #1565c0; }
+[data-theme="night"] .badge-poem  { background: #3a2010; color: #ffb74d; }
+[data-theme="night"] .badge-prose { background: #1a3a1a; color: #81c784; }
+[data-theme="night"] .badge-quote { background: #1a2a3a; color: #64b5f6; }
+
+.candidate-title {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 3px;
+  padding-right: 36px;
+}
+.candidate-meta {
+  font-size: 12px;
+  color: var(--ink3);
+  margin-bottom: 8px;
+}
+.candidate-excerpt {
+  font-size: 13px;
+  color: var(--ink2);
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.candidate-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.tag {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--bg2);
+  color: var(--ink3);
+  border: 1px solid var(--border);
+}
+
+/* 展开全文 */
+.expand-btn {
+  font-size: 11px;
+  color: var(--gold);
+  cursor: pointer;
+  margin-top: 4px;
+  display: inline-block;
+  letter-spacing: .5px;
+}
+.expand-btn:hover { text-decoration: underline; }
+
+/* ═══════════════════════════════════════════════
+   生成按钮区
+═══════════════════════════════════════════════ */
+.generate-section {
+  text-align: center;
+  padding: 20px 0;
+}
+.generate-hint {
+  font-size: 12px;
+  color: var(--ink3);
+  margin-top: 8px;
+  letter-spacing: .5px;
+}
+
+/* ═══════════════════════════════════════════════
+   共鸣卡片
+═══════════════════════════════════════════════ */
+.result-section { margin-top: 8px; }
+
+/* 皮肤选择 */
+.skin-selector {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  justify-content: center;
+}
+.skin-btn {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 2.5px solid transparent;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.skin-btn.active { border-color: var(--ink); transform: scale(1.15); }
+.skin-btn:hover  { transform: scale(1.1); }
+.skin-warm  { background: linear-gradient(135deg, #fdf6e3, #c8973a); }
+.skin-night { background: linear-gradient(135deg, #1a1a2e, #e8b84b); }
+.skin-ink   { background: linear-gradient(135deg, #f8f8f6, #1a1a1a); }
+.skin-rose  { background: linear-gradient(135deg, #fff0f3, #c0392b); }
+.skin-forest{ background: linear-gradient(135deg, #f0f7f0, #2e7d32); }
+
+/* 卡片本体 */
+.resonance-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius2);
+  padding: 36px 32px 28px;
+  box-shadow: var(--shadow2);
+  position: relative;
+  overflow: hidden;
+  transition: all var(--transition);
+}
+
+/* 卡片皮肤 */
+.resonance-card[data-skin="rose"] {
+  background: #fff8f8;
+  border-color: #f5c6cb;
+}
+[data-theme="night"] .resonance-card[data-skin="rose"] {
+  background: #2a1a1a;
+  border-color: #5a2a2a;
+}
+.resonance-card[data-skin="forest"] {
+  background: #f4f9f4;
+  border-color: #c3e6cb;
+}
+[data-theme="night"] .resonance-card[data-skin="forest"] {
+  background: #1a2a1a;
+  border-color: #2a5a2a;
+}
+
+/* 装饰角 */
+.resonance-card::before,
+.resonance-card::after {
+  content: '';
+  position: absolute;
+  width: 40px; height: 40px;
+  border-color: var(--border2);
+  border-style: solid;
+  opacity: .5;
+}
+.resonance-card::before {
+  top: 12px; left: 12px;
+  border-width: 2px 0 0 2px;
+  border-radius: 4px 0 0 0;
+}
+.resonance-card::after {
+  bottom: 12px; right: 12px;
+  border-width: 0 2px 2px 0;
+  border-radius: 0 0 4px 0;
+}
+
+.card-stamp {
+  position: absolute;
+  top: 20px; right: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 52px; height: 52px;
+  border: 2px solid var(--red);
+  border-radius: 4px;
+  color: var(--red);
+  font-size: 11px;
+  font-family: var(--font-serif);
+  letter-spacing: 2px;
+  line-height: 1.4;
+  transform: rotate(6deg);
+  opacity: .75;
+}
+
+.card-type-badge {
+  display: inline-block;
+  font-size: 10px;
+  padding: 2px 10px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+  font-weight: 600;
+}
+
+.card-title {
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 4vw, 30px);
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 4px;
+  letter-spacing: 2px;
+}
+.card-meta {
+  font-size: 13px;
+  color: var(--ink3);
+  margin-bottom: 24px;
+  letter-spacing: 1px;
+}
+
+/* 诗文正文 */
+.card-poem-wrap {
+  border-left: 3px solid var(--gold);
+  padding: 16px 20px;
+  background: var(--bg2);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  margin-bottom: 24px;
+}
+.card-poem-text {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 2;
+  color: var(--ink);
+  letter-spacing: 1px;
+}
+.card-poem-text.prose-style {
+  font-size: 14px;
+  line-height: 1.9;
+  letter-spacing: .5px;
+}
+
+/* 解读双栏 */
+.card-interpretations {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+@media (max-width: 560px) {
+  .card-interpretations { grid-template-columns: 1fr; }
+}
+
+.interp-block {
+  border-radius: var(--radius);
+  padding: 16px;
+  position: relative;
+}
+.interp-childhood {
+  background: var(--blue-soft);
+  border: 1px solid #c5d8f0;
+}
+[data-theme="night"] .interp-childhood { border-color: #2d4a6e; }
+.interp-now {
+  background: var(--amber-soft);
+  border: 1px solid #f0d8a0;
+}
+[data-theme="night"] .interp-now { border-color: #4a3a10; }
+
+.interp-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.interp-childhood .interp-label { color: #1565c0; }
+[data-theme="night"] .interp-childhood .interp-label { color: #64b5f6; }
+.interp-now .interp-label { color: #e65100; }
+[data-theme="night"] .interp-now .interp-label { color: #ffb74d; }
+
+.interp-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.interp-childhood .interp-dot { background: #1565c0; }
+[data-theme="night"] .interp-childhood .interp-dot { background: #64b5f6; }
+.interp-now .interp-dot { background: #e65100; }
+[data-theme="night"] .interp-now .interp-dot { background: #ffb74d; }
+
+.interp-text {
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--ink);
+}
+
+/* 共鸣点 */
+.resonance-block {
+  background: var(--green-soft);
+  border: 1px solid #b2dfdb;
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  position: relative;
+}
+[data-theme="night"] .resonance-block { border-color: #1a4a3a; }
+.resonance-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #2e7d32;
+  margin-bottom: 8px;
+  text-align: center;
+}
+[data-theme="night"] .resonance-label { color: #81c784; }
+.resonance-text {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--ink);
+  text-align: center;
+  font-family: var(--font-serif);
+}
+
+/* 用户原话 */
+.card-user-input {
+  font-size: 12px;
+  color: var(--ink3);
+  text-align: right;
+  font-style: italic;
+  margin-bottom: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+.card-user-input::before { content: '你写道：'; }
+
+/* 卡片底部 */
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--ink3);
+  letter-spacing: 1px;
+  opacity: .7;
+}
+
+/* 操作按钮组 */
+.card-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.btn-action {
+  padding: 9px 20px;
+  border-radius: 30px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all var(--transition);
+  letter-spacing: .5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-save {
+  background: var(--ink);
+  color: var(--bg);
+  border: none;
+}
+.btn-save:hover { opacity: .85; transform: translateY(-1px); }
+.btn-copy {
+  background: transparent;
+  color: var(--ink2);
+  border: 1.5px solid var(--border);
+}
+.btn-copy:hover { border-color: var(--ink2); background: var(--bg2); }
+.btn-regen {
+  background: transparent;
+  color: var(--ink2);
+  border: 1.5px solid var(--border);
+}
+.btn-regen:hover { border-color: var(--ink2); background: var(--bg2); }
+.btn-reset {
+  background: transparent;
+  color: var(--ink3);
+  border: 1.5px solid var(--border);
+}
+.btn-reset:hover { border-color: var(--red); color: var(--red); }
+
+/* ═══════════════════════════════════════════════
+   历史记录 & 收藏
+═══════════════════════════════════════════════ */
+.bottom-panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-top: 32px;
+}
+@media (max-width: 600px) { .bottom-panels { grid-template-columns: 1fr; } }
+
+.panel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.panel-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink2);
+  letter-spacing: 1.5px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.panel-item {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: all var(--transition);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.panel-item:last-child { border-bottom: none; }
+.panel-item:hover { opacity: .75; }
+.panel-item-content { flex: 1; min-width: 0; }
+.panel-item-text {
+  font-size: 12px;
+  color: var(--ink2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.panel-item-poem {
+  font-size: 11px;
+  color: var(--ink3);
+  margin-top: 2px;
+}
+.panel-item-time {
+  font-size: 10px;
+  color: var(--ink3);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.panel-item-del {
+  font-size: 14px;
+  color: var(--ink3);
+  cursor: pointer;
+  padding: 0 4px;
+  flex-shrink: 0;
+  opacity: .5;
+  transition: opacity var(--transition);
+}
+.panel-item-del:hover { opacity: 1; color: var(--red); }
+.panel-empty {
+  font-size: 12px;
+  color: var(--ink3);
+  text-align: center;
+  padding: 16px 0;
+  opacity: .6;
+}
+
+/* ═══════════════════════════════════════════════
+   全文弹窗
+═══════════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.5);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition);
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.open { opacity: 1; pointer-events: auto; }
+.modal {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius2);
+  padding: 32px;
+  max-width: 560px;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow2);
+  transform: scale(.95);
+  transition: transform var(--transition);
+}
+.modal-overlay.open .modal { transform: scale(1); }
+.modal-title {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  color: var(--ink);
+  margin-bottom: 4px;
+  letter-spacing: 2px;
+}
+.modal-meta { font-size: 13px; color: var(--ink3); margin-bottom: 20px; }
+.modal-body {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  line-height: 2;
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+.modal-close {
+  position: absolute;
+  top: 16px; right: 20px;
+  font-size: 22px;
+  cursor: pointer;
+  color: var(--ink3);
+  transition: color var(--transition);
+  background: none;
+  border: none;
+  line-height: 1;
+}
+.modal-close:hover { color: var(--red); }
+
+/* ═══════════════════════════════════════════════
+   Toast
+═══════════════════════════════════════════════ */
+#toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 24px;
+  border-radius: 30px;
+  font-size: 13px;
+  letter-spacing: 1px;
+  opacity: 0;
+  transition: all .3s cubic-bezier(.4,0,.2,1);
+  z-index: 1000;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ═══════════════════════════════════════════════
+   动画
+═══════════════════════════════════════════════ */
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: .5; transform: scale(.8); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes loadingAnim {
+  0%   { width: 0%; margin-left: 0; }
+  50%  { width: 60%; margin-left: 20%; }
+  100% { width: 0%; margin-left: 100%; }
+}
+@keyframes cardReveal {
+  from { opacity: 0; transform: translateY(24px) scale(.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.card-reveal { animation: cardReveal .5s cubic-bezier(.4,0,.2,1) forwards; }
+
+/* ═══════════════════════════════════════════════
+   响应式
+═══════════════════════════════════════════════ */
+@media (max-width: 600px) {
+  .container { padding: 0 14px 40px; }
+  .hero { padding: 28px 0 20px; }
+  .resonance-card { padding: 24px 18px 20px; }
+  .btn-row { gap: 8px; }
+  .topbar { padding: 0 14px; }
+  .candidates-grid { grid-template-columns: 1fr; }
+}
+
+/* 打印/导出时隐藏 UI 元素 */
+@media print {
+  .topbar, .input-card, .candidates-grid,
+  .generate-section, .card-actions,
+  .skin-selector, .bottom-panels,
+  #toast, .modal-overlay { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ 顶栏 ══ -->
+<div class="topbar">
+  <span class="topbar-title">朝花夕拾 · 今日拾得 · 共鸣卡片机 v2.0</span>
+  <div class="topbar-actions">
+    <button class="theme-btn active" onclick="setTheme('default')" title="晨光">晨光</button>
+    <button class="theme-btn" onclick="setTheme('night')" title="夜读">夜读</button>
+    <button class="theme-btn" onclick="setTheme('ink')" title="水墨">水墨</button>
+  </div>
+</div>
+
+<!-- ══ 主容器 ══ -->
+<div class="container">
+
+  <!-- 英雄区 -->
+  <div class="hero">
+    <div class="hero-stamp">今日<br>拾得</div>
+    <h1>朝花<em>夕</em>拾</h1>
+    <p class="hero-sub">在古人的诗句与课文里，找到今日的自己</p>
+    <!-- 今日推荐 -->
+    <div class="daily-banner" id="dailyBanner" onclick="loadDaily()">
+      <div class="daily-label">今日拾得</div>
+      <div class="daily-text" id="dailyText">正在加载今日推荐…</div>
+      <div class="daily-source" id="dailySource"></div>
+      <div class="daily-hint">点击将此内容填入输入框</div>
+    </div>
+  </div>
+
+  <!-- 数据状态 -->
+  <div class="data-status">
+    <div class="data-dot loading" id="dataDot"></div>
+    <span id="dataStatusText">正在加载内容库…</span>
+    <div class="data-stats" id="dataStats" style="display:none">
+      <span class="stat-chip" id="statPoem">诗词 0</span>
+      <span class="stat-chip" id="statProse">散文 0</span>
+      <span class="stat-chip" id="statQuote">名言 0</span>
+    </div>
+  </div>
+
+  <!-- 加载进度条 -->
+  <div class="loading-bar" id="loadingBar"><div class="loading-bar-inner"></div></div>
+
+  <!-- 输入卡片 -->
+  <div class="input-card">
+    <div class="input-label">写下你此刻的心境或经历</div>
+    <div class="textarea-wrap">
+      <textarea id="userInput"
+        placeholder="例如：今天送别了一位多年的老朋友，心里空落落的，不知道什么时候才能再见…&#10;或者：最近工作压力很大，感觉自己像一叶扁舟，随波逐流…&#10;或者：看到路边的桂花开了，突然想起小时候外婆院子里的那棵树…"
+        oninput="onInputChange(this)"
+        rows="4"
+      ></textarea>
+      <div class="char-count" id="charCount">0 字</div>
+    </div>
+
+    <!-- 情绪标签 -->
+    <div class="mood-chips" id="moodChips"></div>
+
+    <!-- 类型筛选 -->
+    <div class="type-filter">
+      <span style="font-size:12px;color:var(--ink3);align-self:center;letter-spacing:.5px">筛选：</span>
+      <button class="type-btn active" data-type="all"   onclick="setTypeFilter('all')">全部</button>
+      <button class="type-btn"        data-type="poem"  onclick="setTypeFilter('poem')">诗词</button>
+      <button class="type-btn"        data-type="prose" onclick="setTypeFilter('prose')">散文课文</button>
+      <button class="type-btn"        data-type="quote" onclick="setTypeFilter('quote')">名言警句</button>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="searchBtn" onclick="startSearch()" disabled>
+        <span>&#128269;</span> 寻觅共鸣
+      </button>
+      <button class="btn-secondary" onclick="clearAll()">清空</button>
+      <button class="btn-secondary" onclick="showExample()">示例心境</button>
+      <span class="status-text" id="statusText"></span>
+    </div>
+  </div>
+
+  <!-- 候选区 -->
+  <div class="section" id="candidatesSection">
+    <div class="section-header">
+      <span class="section-title">为你找到的共鸣</span>
+      <span class="section-sub" id="candidatesSub"></span>
+    </div>
+    <div class="candidates-grid" id="candidatesGrid"></div>
+  </div>
+
+  <!-- 生成按钮区 -->
+  <div class="section generate-section" id="generateSection">
+    <button class="btn-primary" id="generateBtn" onclick="generateCard()" style="margin:0 auto">
+      <span>&#10022;</span> 生成共鸣卡片
+    </button>
+    <p class="generate-hint">将调用 AI 生成「小时候的理解 vs 现在的理解」，网络不佳时自动降级为模板解读</p>
+  </div>
+
+  <!-- 结果卡片区 -->
+  <div class="section result-section" id="resultSection">
+    <div class="section-header">
+      <span class="section-title">你的共鸣卡片</span>
+    </div>
+
+    <!-- 皮肤选择 -->
+    <div class="skin-selector">
+      <div class="skin-btn skin-warm  active" title="晨光" onclick="setSkin('warm')"></div>
+      <div class="skin-btn skin-night"        title="夜色" onclick="setSkin('night-card')"></div>
+      <div class="skin-btn skin-ink"          title="水墨" onclick="setSkin('ink-card')"></div>
+      <div class="skin-btn skin-rose"         title="胭脂" onclick="setSkin('rose')"></div>
+      <div class="skin-btn skin-forest"       title="竹林" onclick="setSkin('forest')"></div>
+    </div>
+
+    <!-- 卡片 -->
+    <div class="resonance-card card-reveal" id="resonanceCard">
+      <div class="card-stamp">今日<br>拾得</div>
+      <div class="card-type-badge" id="cardTypeBadge"></div>
+      <div class="card-title"   id="cardTitle"></div>
+      <div class="card-meta"    id="cardMeta"></div>
+      <div class="card-poem-wrap">
+        <div class="card-poem-text" id="cardPoemText"></div>
+      </div>
+      <div class="card-interpretations">
+        <div class="interp-block interp-childhood">
+          <div class="interp-label"><div class="interp-dot"></div>小时候的理解</div>
+          <div class="interp-text" id="cardChildhood"></div>
+        </div>
+        <div class="interp-block interp-now">
+          <div class="interp-label"><div class="interp-dot"></div>现在的理解</div>
+          <div class="interp-text" id="cardNow"></div>
+        </div>
+      </div>
+      <div class="resonance-block">
+        <div class="resonance-label">· 共鸣点 ·</div>
+        <div class="resonance-text" id="cardResonance"></div>
+      </div>
+      <div class="card-user-input" id="cardUserInput"></div>
+      <div class="card-footer">
+        <span>朝花夕拾 · 今日拾得</span>
+        <span id="cardDate"></span>
+      </div>
+    </div>
+
+    <!-- 操作按钮 -->
+    <div class="card-actions">
+      <button class="btn-action btn-save"  onclick="saveAsImage()">&#8681; 保存图片</button>
+      <button class="btn-action btn-copy"  onclick="copyShareText()">&#10064; 复制文案</button>
+      <button class="btn-action btn-regen" onclick="regenerate()">&#8635; 换一种解读</button>
+      <button class="btn-action btn-reset" onclick="clearAll()">&#8617; 重新输入</button>
+    </div>
+  </div>
+
+  <!-- 历史 & 收藏 -->
+  <div class="bottom-panels" id="bottomPanels">
+    <div class="panel" id="historyPanel" style="display:none">
+      <div class="panel-title">最近拾得</div>
+      <div id="historyList"></div>
+    </div>
+    <div class="panel" id="favPanel" style="display:none">
+      <div class="panel-title">我的收藏</div>
+      <div id="favList"></div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- 全文弹窗 -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalIfOutside(event)">
+  <div class="modal" style="position:relative">
+    <button class="modal-close" onclick="closeModal()">&#215;</button>
+    <div class="modal-title"  id="modalTitle"></div>
+    <div class="modal-meta"   id="modalMeta"></div>
+    <div class="modal-body"   id="modalBody"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   朝花夕拾 · 今日拾得 v2.0
+   内容库：诗词 + 散文课文 + 名言警句
+   特性：多主题 / 情绪检测 / 类型筛选 / 收藏 / 复制文案
+═══════════════════════════════════════════════════════════ */
+
+// ─── 全局状态 ────────────────────────────────────────────
+const STATE = {
+  poems:        [],
+  dataReady:    false,
+  candidates:   [],
+  selectedItem: null,
+  currentCard:  null,
+  typeFilter:   'all',
+  currentSkin:  'warm',
+  currentTheme: 'default',
+};
+
+// ─── 主题标签映射 ─────────────────────────────────────────
+const TAG_KEYWORDS = {
+  "离别":["送别","离","别","去","归","远","天涯","故人","相逢","分手","辞","送","留","再见","告别"],
+  "思乡":["故乡","乡","家","归","月","思","远","异乡","客","望","故园","故土","妈妈","母亲","外婆","奶奶"],
+  "时间":["岁","年","春","秋","老","逝","流","光阴","白发","少年","青春","韶华","时","日","岁月","往事","回忆"],
+  "亲情":["母","父","儿","子","家","慈","孝","养","恩","亲","妈","爸","祖母","外婆","奶奶"],
+  "努力":["志","功","业","勤","学","书","进","奋","壮","豪","力","强","勇","拼","坚持","加油"],
+  "勇气":["勇","敢","前","进","战","胜","克","服","挑战","无畏","坚强","不怕"],
+  "感慨":["感","叹","慨","悲","喜","泪","情","怀","忆","思","念","感动"],
+  "孤独":["独","孤","寂","寞","冷","清","静","空","一人","无人","寂寞","孤单"],
+  "豁达":["达","通","宽","广","笑","乐","悠","闲","自在","释然","想开"],
+  "自然":["山","水","花","草","树","云","风","雨","雪","月","日","春","夏","秋","冬"],
+  "爱情":["爱","情","恋","心","思","念","相思","伊人","佳人","红颜"],
+  "成长":["长","大","成","熟","懂","明白","领悟","经历","成长","青春","少年"],
+  "压力":["压","累","苦","难","困","迷","茫","焦虑","烦","忙","疲惫","迷失"],
+  "感恩":["恩","谢","感","报","德","情","善","美","温暖","感激"],
+};
+
+// ─── 情绪词 → 标签映射 ───────────────────────────────────
+const MOOD_MAP = {
+  "难过":"感慨","伤心":"感慨","悲伤":"感慨","哭":"感慨","泪":"感慨",
+  "孤独":"孤独","寂寞":"孤独","一个人":"孤独","无聊":"孤独",
+  "想家":"思乡","思念":"思乡","想妈妈":"亲情","想父母":"亲情",
+  "送别":"离别","告别":"离别","分离":"离别","离开":"离别","再见":"离别",
+  "焦虑":"压力","压力":"压力","迷茫":"压力","困惑":"压力","不知道":"压力",
+  "努力":"努力","加油":"努力","坚持":"努力","奋斗":"努力","拼搏":"努力",
+  "感动":"感慨","感激":"感恩","感谢":"感恩",
+  "开心":"豁达","快乐":"豁达","高兴":"豁达","幸福":"豁达","美好":"豁达",
+  "春天":"自然","花开":"自然","秋天":"自然","下雨":"自然","下雪":"自然",
+  "长大":"成长","懂了":"成长","明白":"成长","领悟":"成长",
+  "喜欢":"爱情","爱上":"爱情","暗恋":"爱情","心动":"爱情",
+};
+
+// ─── 降级模板 ─────────────────────────────────────────────
+const TEMPLATES = {
+  "离别":{
+    childhood:"小时候读到这里，只觉得离别是故事里才有的情节，心里并不真正明白那种滋味。",
+    now:"如今再读，才懂得每一次真正的告别背后，都藏着多少不舍与无奈。那些'后会有期'，有时候真的只是一句安慰。",
+    resonance:"你今天经历的，正是古人千年前就已经写下的——离别是人生最难言说的功课，而他们把它说尽了。"
+  },
+  "思乡":{
+    childhood:"小时候觉得这不过是在写月亮，背诵时只是机械地记住了字句，并不理解为什么要对着月亮发呆。",
+    now:"离家之后才明白，那轮月亮承载的是所有游子说不出口的牵挂。每当抬头看见它，心里就会涌起一种说不清楚的温柔和酸涩。",
+    resonance:"你现在的感受，和千年前那个望月的人，心跳在同一个频率上。"
+  },
+  "时间":{
+    childhood:"小时候读这段文字，完全感受不到时间流逝的重量，甚至觉得有些夸张——时间不就是一天天过去吗？",
+    now:"等到自己也开始感叹'又是一年'的时候，才明白作者写的不是时钟上的时间，而是那些一去不返的人和事。",
+    resonance:"你此刻的感慨，正是这段文字想要触碰的那个地方——时间不等人，而我们都曾以为自己有的是时间。"
+  },
+  "孤独":{
+    childhood:"小时候读这段，以为孤独是一种很酷的状态，像武侠小说里独行天下的侠客，觉得很潇洒。",
+    now:"真正体会过孤独之后，才知道那不是潇洒，而是一种深入骨髓的安静——有时候是平和，有时候是无处安放。",
+    resonance:"你现在的心情，作者早已写在这里了。孤独不是缺陷，而是一种和自己在一起的方式。"
+  },
+  "努力":{
+    childhood:"小时候读这段，觉得它是老师要求背的励志名言，背完就忘，并不真的相信。",
+    now:"经历过一些挫折和坚持之后，才发现这句话真的有力量——不是鸡汤，而是一种真实的经验之谈。",
+    resonance:"你现在的状态，正需要这句话。前人也走过同样的路，他们把经验留在了文字里，等你来取。"
+  },
+  "亲情":{
+    childhood:"小时候读这段，觉得描写得很细腻，但并不真正理解那种情感的重量，只是觉得'写得不错'。",
+    now:"等到自己也经历了分离、等待、或者失去，才明白那些细节里藏着多少深沉的爱——那是只有经历过才能读懂的文字。",
+    resonance:"你现在想起的那个人，和这段文字里的情感，是同一种温度。"
+  },
+  "感慨":{
+    childhood:"小时候读这段，只觉得文字很美，却不明白作者为什么要这么感慨，觉得有些矫情。",
+    now:"等自己也经历了一些事情之后，才明白那种感慨不是矫情，而是真实地被生活触动了。",
+    resonance:"你今天的感受，正是这段文字想要说的——有些情绪，只有经历过的人才能真正读懂。"
+  },
+  "压力":{
+    childhood:"小时候读这段，只觉得是大人才有的烦恼，自己离那种感受还很远，甚至有些不以为然。",
+    now:"当自己真正站在十字路口，才明白那种迷茫不是软弱，而是每个认真生活的人都会经历的时刻。",
+    resonance:"你现在的困惑，前人也曾有过。他们用文字告诉我们：迷茫本身，就是成长的证明。"
+  },
+  "成长":{
+    childhood:"小时候读这段，觉得成长是一件很遥远的事，以为长大就是变高变大，并不理解其中的代价。",
+    now:"如今才明白，成长是一种悄无声息的失去——失去某些天真，却换来了更深的理解和更宽的心。",
+    resonance:"你现在的感悟，正是这段文字想要传递的——每一次真正的领悟，都是成长留下的印记。"
+  },
+  "default":{
+    childhood:"小时候读这段文字，只是把它当作需要背诵的功课，字句都认识，却不真正明白其中的意味。",
+    now:"如今再读，才发现作者写的，正是我们每个人都会经历的那些时刻——只是他用更美的方式说出来了。",
+    resonance:"跨越时空，你和作者在同一个情感节点相遇了。这就是经典文字最神奇的地方。"
+  }
+};
+
+// ─── CDN 数据源 ───────────────────────────────────────────
+const DATA_SOURCES = [
+  { url:"https://cdn.jsdelivr.net/gh/chinese-poetry/chinese-poetry@master/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.0.json", type:"tang" },
+  { url:"https://cdn.jsdelivr.net/gh/chinese-poetry/chinese-poetry@master/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.1.json", type:"tang" },
+  { url:"https://cdn.jsdelivr.net/gh/chinese-poetry/chinese-poetry@master/%E5%AE%8B%E8%AF%8D/ci.song.0.json", type:"ci" },
+  { url:"https://cdn.jsdelivr.net/gh/chinese-poetry/chinese-poetry@master/%E5%AE%8B%E8%AF%8D/ci.song.1.json", type:"ci" },
+  { url:"https://cdn.jsdelivr.net/gh/chinese-poetry/chinese-poetry@master/%E8%AE%BA%E8%AF%AD/lunyu.json", type:"quote" },
+];
+
+// ─── 内置散文/课文/名言库 ────────────────────────────────
+const BUILTIN_PROSE = [
+  // ── 朱自清 ──
+  { type:"prose", title:"匆匆", author:"朱自清", dynasty:"现代", full_text:"燕子去了，有再来的时候；杨柳枯了，有再青的时候；桃花谢了，有再开的时候。但是，聪明的，你告诉我，我们的日子为什么一去不复返呢？——是有人偷了他们罢：那是谁？又藏在何处呢？是他们自己逃走了罢：现在又到了哪里呢？\n我不知道他们给了我多少日子；但我的手确乎是渐渐空虚了。在默默里算着，八千多日子已经从我手中溜去；像针尖上一滴水滴在大海里，我的日子滴在时间的流里，没有声音，也没有影子。我不禁头涔涔而泪潸潸了。\n去的尽管去了，来的尽管来着；去来的中间，又怎样地匆匆呢？早上我起来的时候，小屋里射进两三方斜斜的太阳。太阳他有脚啊，轻轻悄悄地挪移了；我也茫茫然跟着旋转。于是——洗手的时候，日子从水盆里过去；吃饭的时候，日子从饭碗里过去；默默时，便从凝然的双眼前过去。", tags:["时间","感慨","成长"], keywords:["时间","日子","匆匆","流逝"] },
+
+  { type:"prose", title:"背影", author:"朱自清", dynasty:"现代", full_text:"我与父亲不相见已二年余了，我最不能忘记的是他的背影。\n那年冬天，祖母死了，父亲的差使也交卸了，正是祸不单行的日子。我从北京到徐州打算跟着父亲奔丧回家。到徐州见着父亲，看见满院狼藉的东西，又想起祖母，不禁簌簌地流下眼泪。父亲说：‘事已如此，不必难过，好在天无绝人之路！‘\n他用两手攀着上面，两脚再向上缩；他肥胖的身子向左微倾，显出努力的样子，这时我看见他的背影，我的泪很快地流下来了。我赶紧拭干了泪。怕他看见，也怕别人看见。我再向外看时，他已抱了朱红的橘子往回走了。过铁道时，他先将橘子散放在地上，自己\n慢慢爬下，再抱起橘子走。到这边时，我赶紧去搀他。他和我走到车上，将橘子一股脑儿放在我的皮大衣上。于是扑扑衣上的泥土，心里很轻松似的。过一会说：‘我走了，到那边来信！‘我望着他走出去。他走了几步，回头看见我，说：‘进去吧，里边没人。‘等他的背影混入来来往往的人里，再找不着了，我便进来坐下，我的眼泪又来了。", tags:["亲情","感慨","离别","成长"], keywords:["父亲","背影","橘子","泪"] },
+
+  { type:"prose", title:"春", author:"朱自清", dynasty:"现代", full_text:"盼望着，盼望着，东风来了，春天的脚步近了。\n一切都像刚睡醒的样子，欣欣然张开了眼。山朗润起来了，水涨起来了，太阳的脸红起来了。\n小草偷偷地从土里钻出来，嫩嫩的，绿绿的。园子里，田野里，瞧去，一大片一大片满是的。坐着，躺着，打两个滚，踢几脚球，赛几趟跑，捉几回迷藏。风轻悄悄的，草软绵绵的。\n桃树、杏树、梨树，你不让我，我不让你，都开满了花赶趟儿。红的像火，粉的像霞，白的像雪。花里带着甜味儿；闭了眼，树上仿佛已经满是桃儿、杏儿、梨儿。花下成千成百的蜜蜂嗡嗡地闹着，大小的蝴蝶飞来飞去。野花遍地是：杂样儿，有名字的，没名字的，散在草丛里，像眼睛，像星星，还眨呀眨的。", tags:["自然","感慨","豁达","成长"], keywords:["春天","小草","花","希望"] },
+
+  { type:"prose", title:"荷塘月色", author:"朱自清", dynasty:"现代", full_text:"这几天心里颇不宁静。今晚在院子里坐着乘凉，忽然想起日日走过的荷塘，在这满月的光里，总该另有一番样子吧。月亮渐渐地升高了，墙外马路上孩子们的欢笑，已经听不见了；妻在屋里拍着闰儿，迷迷糊糊地哼着眠歌。我悄悄地披了大衫，带上门出去。\n曲曲折折的荷塘上面，弥望的是田田的叶子。叶子出水很高，像亭亭的舞女的裙。层层的叶子中间，零星地点缀着些白花，有袅娜地开着的，有羞涩地打着朵儿的；正如一粒粒的明珠，又如碧天里的星星，又如刚出浴的美人。微风过处，送来缕缕清香，仿佛远处高楼上渺茫的歌声似的。", tags:["自然","孤独","感慨"], keywords:["荷塘","月色","宁静","荷花"] },
+
+  // ── 鲁迅 ──
+  { type:"prose", title:"从百草园到三味书屋", author:"鲁迅", dynasty:"现代", full_text:"不必说\n碧绿的菜畦，光滑的石井栏，高大的皂荚树，紫红的桑椹；也不必说鸣蝉在树叶里长吟，肥胖的黄蜂伏在菜花上，轻捷的叫天子（云雀）忽然从草间直窜向云霄里去了。单是周围的短短的泥墙根一带，就有无限趣味。油蛉在这里低唱，蟋蟀们在这里弹琴。翻开断砖来，有时会遇见蜈蚣；还有斑蝥，倘若用手指按住它的脊梁，便会拍的一声，从后窍喷出一阵烟雾。何首乌藤和木莲藤缠络着，木莲有莲房一般的果实，何首乌有拥肿的根。如果不怕刺，还可以摘到覆盆子，像小珊瑚珠攒成的小球，又酸又甜，色味都比桑椹要好得远。", tags:["成长","自然","回忆","时间"], keywords:["百草园","童年","乐趣","自然"] },
+
+  { type:"prose", title:"故乡", author:"鲁迅", dynasty:"现代", full_text:"我冒了严寒，回到相隔二千余里，别了二十余年的故乡去。\n时候既然是深冬；渐近故乡时，天气又阴晦了，冷风吹进船舱中，呜呜的响，从篷隙向外一望，苍黄的天底下，远近横着几个萧索的荒村，没有一些活气\n。我的心禁不住悲凉起来了。\n阿！这不是我二十年来时时记得的故乡？\n我所记得的故乡全不如此。我的故乡好得多了。但要我记起他的美丽，说出他的佳处来，却又没有影像，没有言辞了。仿佛也就如此。于是我自己解释说：故乡本也如此，——虽然没有进步，也未必有我所感的悲凉，这只是我自己心情的改变罢了，因为我这次回乡，本没有什么好心绪。\n希望是本无所谓有，无所谓无的。这正如地上的路；其实地上本没有路，走的人多了，也便成了路。", tags:["思乡","成长","感慨","时间"], keywords:["故乡","回忆","希望","路"] },
+
+  // ── 史铁生 ──
+  { type:"prose", title:"我与地坛（节选）", author:"史铁生", dynasty:"现代", full_text:"我在好几篇小说中都提到了一座废弃的古园，实际就是地坛。许多年前旅游业还没有开展，园子荒芜冷落得如同一片野地，很少被人记起。\n地坛离我家很近。或者说我家离地坛很近。总之，只好认为这是缘分。地坛在我出生前四百多年就座落在那儿了，而自从我的祖母年轻时带着我父亲来到北京，就一直住在离它不远的地方——五十多年间搬过几次家，可搬来搬去总是在它周围，而且是越搬越近了，直至现在住的地方与它只隔一条街了。我常觉得这中间有着宿命的味道：仿佛这古园就是为了等我，而历尽沧桑在那儿等待了四百多年。\n它等待我出生，然后又等待我活到最狂妄的年龄上忽地残废了双腿。四百多年里，它一面剥蚀了古殿檐头浮夸的琉璃，淡褪了门壁上炫耀的朱红，坍圮了一段段高墙，又散落了玉砌雕栏，祭坛四周的老柏树愈见苍幽，到处的野草荒藤也都茂盛得自在坦荡。这时候想必我是该来了。十五年前的一个下午，我摇着轮椅进入园中，它为一个失魂落魄的人把一切都准备好了。", tags:["孤独","成长","感慨","豁达","时间"], keywords:["地坛","命运","坚强","生命","残疾"] },
+
+  { type:"prose", title:"合欢树（节选）", author:"史铁生", dynasty:"现代", full_text:"十岁那年，我在一次作文比赛中得了第一。母亲那时候还年轻，急着跟我说她自己，说她小时候的作文作得还要好，老师甚至不相信那么好的文章会是她写的。我听得扫兴，故意笑：‘可能?‘她也笑了，笑得不自然。不年轻了，不那么开心了。\n二十岁，我的两条腿残废了。除去给人家画彩蛋，我想我再没有什么了。母亲那时已不年轻，为了我的腿，她头上开始有了白发。医院已经明确表示，我的病情目前没办法治。母亲的全副心思却还放在给我治病上，到处找大夫，打听偏方，花很多钱。她倒总能找来些稀奇古怪的药，让我吃，让我喝，或者是洗、敷、熏、灸。‘别浪费时间啦！根本没用！‘我说，我一心只想着写小说，仿佛那东西能把残废人救出困境。‘再试一回，不试你怎么知道会没用？‘她说，每一回都虔诚地抱着希望。", tags:["亲情","成长","感慨","时间"], keywords:["母亲","合欢树","成长","爱"] },
+
+  // ── 龙应台 ──
+  { type:"prose", title:"目送（节选）", author:"龙应台", dynasty:"现代", full_text:"我慢慢地、慢慢地了解到，所谓父女母子一场，只不过意味着，你和他的缘分就是今生今世不断地在目送他的背影渐行渐远。你站立在小路的这一端，看着他逐渐消失在小路转弯的地方，而且，他用背影默默告诉你：不必追。\n我一直在等候，等候他消失前的回头一瞥。但是他没有，一次都没有。\n现在他二十一岁，上的大学，正好是我教课的大学。但即使是同路，他也不愿搭我的车。即使同车，他戴上耳机——只有一个人能听的音乐，是一扇紧闭的门。有时他在对街等候公车，我从高楼的窗口往下看：一个高高的青年，眼睛望向灰色的海；我只能想象，他的内在世界和我的一样波涛深邃，但是，我进不去。一会儿公车来了，挡住了他的身影。车子开走，一条空荡荡的街，只立着一只邮筒。", tags:["亲情","离别","时间","成长","感慨"], keywords:["目送","父母","孩子","背影","成长"] },
+
+  // ── 古文经典 ──
+  { type:"prose", title:"岳阳楼记（节选）", author:"范仲淹", dynasty:"宋", full_text:"庆历四年春，滕子京谪守巴陵郡。越明年，政通人和，百废具兴。乃重修岳阳楼，增其旧制，刻唐贤今人诗赋于其上。属予作文以记之。\n予观夫巴陵胜状，在洞庭一湖。衔远山，吞长江，浩浩汤汤，横无际涯；朝晖夕阴，气象万千。此则岳阳楼之大观也，前人之述备矣。然则北通巫峡，南极潇湘，迁客骚人，多会于此，览物之情，得无异乎？\n嗟夫！予尝求古仁人之心，或异二者之为，何哉？不以物喜，不以己悲；居庙堂之高则忧其民；处江湖之远则忧其君。是进亦忧，退亦忧。然则何时而乐耶？其必曰‘先天下之忧而忧，后天下之乐而乐‘乎。噫！微斯人，吾谁与归？", tags:["豁达","勇气","感慨","努力"], keywords:["先忧后乐","豁达","忧国","境界"] },
+
+  { type:"prose", title:"醉翁亭记（节选）", author:"欧阳修", dynasty:"宋", full_text:"环滁皆山也。其西南诸峰，林壑尤美，望之蔚然而深秀者，琅琊也。山行六七里，渐闻水声潺潺，而泻出于两峰之间者，酿泉也。峰回路转，有亭翼然临于泉上者，醉翁亭也。作亭者谁？山之僧智仙也。名之者谁？太守自谓也。太守与客来饮于此，饮少辄醉，而年又最高，故自号曰醉翁也。醉翁之意不在酒，在乎山水之间也。山水之乐，得之心而寓之酒也。\n若夫日出而林\n霏开，云归而岩穴暝，晦明变化者，山间之朝暮也。野芳发而幽香，佳木秀而繁阴，风霜高洁，水落而石出者，山间之四时也。朝而往，暮而归，四时之景不同，而乐亦无穷也。", tags:["豁达","自然","感慨"], keywords:["醉翁","山水","乐趣","豁达"] },
+
+  { type:"prose", title:"记承天寺夜游", author:"苏轼", dynasty:"宋", full_text:"元丰六年十月十二日夜，解衣欲睡，月色入户，欣然起行。念无与为乐者，遂至承天寺寻张怀民。怀民亦未寝，相与步于中庭。庭下如积水空明，水中藻荇交横，盖竹柏影也。何夜无月？何处无竹柏？但少闲人如吾两人者耳。", tags:["孤独","豁达","自然","感慨"], keywords:["月色","闲人","苏轼","夜游","豁达"] },
+
+  { type:"prose", title:"桃花源记（节选）", author:"陶渊明", dynasty:"东晋", full_text:"晋太元中，武陵人捕鱼为业。缘溪行，忘路之远近。忽逢桃花林，夹岸数百步，中无杂树，芳草鲜美，落英缤纷，渔人甚异之。复前行，欲穷其林。\n林尽水源，便得一山，山有小口，仿佛若有光。便舍船，从口入。初极狭，才通人。复行数十步，豁然开朗。土地平旷，屋舍俨然，有良田、美池、桑竹之属。阡陌交通，鸡犬相闻。其中往来种作，男女衣着，悉如外人。黄发垂髫，并怡然自乐。", tags:["豁达","自然","感慨","孤独"], keywords:["桃花源","理想","世外","美好"] },
+
+  { type:"prose", title:"陋室铭", author:"刘禹锡", dynasty:"唐", full_text:"山不在高，有仙则名。水不在深，有龙则灵。斯是陋室，惟吾德馨。苔痕上阶绿，草色入帘青。谈笑有鸿儒，往来无白丁。可以调素琴，阅金经。无丝竹之乱耳，无案牍之劳形。南阳诸葛庐，西蜀子云亭。孔子云：何陋之有？", tags:["豁达","勇气","努力"], keywords:["陋室","品德","淡泊","豁达"] },
+
+  { type:"prose", title:"爱莲说", author:"周敦颐", dynasty:"宋", full_text:"水陆草木之花，可爱者甚蕃。晋陶渊明独爱菊。自李唐来，世人甚爱牡丹。予独爱莲之出淤泥而不染，濯清涟而不妖，中通外直，不蔓不枝，香远益清，亭亭净植，可远观而不可亵玩焉。\n予谓菊，花之隐逸者也；牡丹，花之富贵者也；莲，花之君子者也。噫！菊之爱，陶后鲜有闻。莲之爱，同予者何人？牡丹之爱，宜乎众矣。", tags:["勇气","豁达","努力"], keywords:["莲花","出淤泥","品格","君子"] },
+
+  { type:"prose", title:"小石潭记（节选）", author:"柳宗元", dynasty:"唐", full_text:"从小丘西行百二十步，隔篁竹，闻水声，如鸣珮环，心乐之。伐竹取道，下见小潭，水尤清冽。全石以为底，近岸，卷石底以出，为坻，为屿，为嵁，为岩。青树翠蔓，蒙络摇缀，参差披拂。\n潭中鱼可百许头，皆若空游无所依，日光下澈，影布石上。佁然不动，俶尔远逝，往来翕忽，似与游者相乐。\n坐潭上，四面竹树环合，寂寥无人，凄神寒骨，悄怆幽邃。以其境过清，不可久居，乃记之而去。", tags:["孤独","自然","感慨"], keywords:["小石潭","清澈","孤寂","自然"] },
+
+  { type:"prose", title:"赤壁赋（节选）", author:"苏轼", dynasty:"宋", full_text:"壬戌之秋，七月既望，苏子与客泛舟游于赤壁之下。清风徐来，水波不兴。举酒属客，诵明月之诗，歌窈窕之章。少焉，月出于东山之上，徘徊于斗牛之间。白露横江，水光接天。纵一苇之所如，凌万顷之茫然。浩浩乎如冯虚御风，而不知其所止；飘飘乎如遗世独立，羽化而登仙。\n寄蜉蝣于天地，渺沧海之一粟。哀吾生之须臾，羡长江之无穷。挟飞仙以遨游，抱明月而长终。知不可乎骤得，托遗响于悲风。\n苏子曰：客亦知夫水与月乎？逝者如斯，而未尝往也；盈虚者如彼，而卒莫消长也。盖将自其变者而观之，则天地曾不能以一瞬；自其不变者而观之，则物与我皆无尽也，而又何羡乎！", tags:["豁达","时间","感慨","孤独"], keywords:["赤壁","苏轼","豁达","时间","人生"] },
+
+  { type:"prose", title:"兰亭集序（节选）", author:"王羲之", dynasty:"东晋", full_text:"永和九年，岁在癸丑，暮春之初，会于会稽山阴之兰亭，修禊事也。群贤毕至，少长咸集。此地有崇山峻岭，茂林修竹；又有清流激湍，映带左右，引以为流觞曲水，列坐其次。虽无丝竹管弦之盛，一觞一咏，亦足以畅叙幽情。\n是日也，天朗气清，惠风和畅，仰观宇宙之大，俯察品类之盛，所以游目骋怀，足以极视听之娱，信可乐也。\n夫人之相与，俯仰一世，或取诸怀抱，晤言一室之内；或因寄所托，放浪形骸之外。虽趣舍万殊，静躁不同，当其欣于所遇，暂得于己，快然自足，不知老之将至。及其所之既倦，情随事迁，感慨系之矣。", tags:["时间","感慨","豁达","自然"], keywords:["兰亭","人生","时间","感慨"] },
+
+  { type:"prose", title:"滕王阁序（节选）", author:"王勃", dynasty:"唐", full_text:"豫章故郡，洪都新府。星分翼轸，地接衡庐。襟三江而带五湖，控蛮荆而引瓯越。物华天宝，龙光射牛斗之墟；人杰地灵，徐孺下陈蕃之榻。雄州雾列，俊采星驰。台隍枕夷夏之交，宾主尽东南之美。\n落霞与孤鹜齐飞，秋水共长天一色。渔舟唱晚，响穷彭蠡之滨；雁阵惊寒，声断衡阳之浦。\n老当益壮，宁移白首之心？穷且益坚，不坠青云之志。酌贪泉而觉爽，处涸辙以犹欢。北海虽赊，扶摇可接；东隅已逝，桑榆非晚。", tags:["勇气","努力","感慨","豁达"], keywords:["滕王阁","志向","落霞","孤鹜","坚持"] },
+
+  { type:"prose", title:"出师表（节选）", author:"诸葛亮", dynasty:"三国", full_text:"先帝创业未半而中道崩殂，今天下三分，益州疲弊，此诚危急存亡之秋也。然侍卫之臣不懈于内，忠志之士忘身于外者，盖追先帝之殊遇，欲报之于陛下也。诚宜开张圣听，以光先帝遗德，恢弘志士之气，不宜妄自菲薄，引喻失义，以塞忠谏之路也。\n臣本布衣，躬耕于南阳，苟全性命于乱世，不求闻达于诸侯。先帝不以臣卑鄙，猥自枉屈，三顾臣于草庐之中，咨臣以当世之事，由是感激，遂许先帝以驱驰。\n受命以来，夙夜忧叹，恐托付不效，以伤先帝之明，故五月渡泸，深入不毛。今南方已定，兵甲已足，当奖率三军，北定中原，庶竭驽钝，攘除奸凶，兴复汉室，还于旧都。此臣所以报先帝而忠陛下之职分也。", tags:["努力","勇气","感恩","亲情"], keywords:["出师表","忠诚","诸葛亮","报国","责任"] },
+
+  { type:"prose", title:"故都的秋（节选）", author:"郁达夫", dynasty:"现代", full_text:"秋天，无论在什么地方的秋天，总是好的；可是啊，北国的秋，却特别地来得清，来得静，来得悲凉。我的不远千里，要从杭州赶上青岛，更要从青岛赶上北平来的理由，也不过想饱尝一尝这‘秋‘，这故都的秋味。\n江南，秋当然也是有的；但草木凋得慢，空气来得润，天的颜色显得淡，并且又时常多雨而少风；一个人夹在苏州上海杭州，或厦门香港广州的市民中间，混混沌沌地过去，只能感到一点点清凉，秋的味，秋的色，秋的意境与姿态，总看不饱，尝不透，赏玩不到十足。秋并不是名花，也并不是美酒，那一种半开、半醉的状态，在领略秋的过程上，是不合适的。", tags:["感慨","孤独","自然","时间"], keywords:["故都","秋天","悲凉","思乡"] },
+
+  { type:"prose", title:"桂花雨（节选）", author:"琦君", dynasty:"现代", full_text:"中秋节前后，正是故乡桂花盛开的季节。小时候，我无论对什么花，都不懂得欣赏。父亲总是指指点点地告诉我，这是梅花，那是木兰花……但我除了记些名字外，并不喜欢。我喜欢的是桂花。桂花树的样子笨笨的，不像梅树那样有姿态。不开花时，只是满树茂密的叶子；开花季节，也得仔细地从绿叶丛里找细小的黄花，可是桂花的香气，太迷人了。\n桂花盛开的时候，不说香飘十里，至少前后十几家邻居，没有不浸在桂花香里的。桂花摇落以后，挑去小枝小叶，晒上几天太阳，收在铁盒子里，可以加在茶叶里泡茶，过年时还可以做糕饼。全年，整个村子都浸在桂花的香气里。\n母亲说：‘这里的桂花再香，也比不上家乡院子里的桂花。‘于是，我又想起了在故乡童年时代的‘摇花乐‘，还有那摇落的阵阵桂花雨。", tags:["思乡","亲情","成长","时间","回忆"], keywords:["桂花","故乡","母亲","童年","思念"] },
+
+  { type:"prose", title:"慈母情深（节选）", author:"梁晓声", dynasty:"现代", full_text:"我穿过一排排缝纫机，走到那个角落，看见一个极其瘦弱的脊背弯曲着，头凑到缝纫机板上。周围几十台缝纫机发出的噪声震耳欲聋。\n背直起来了，我的母亲。转过身来了，我的母亲。褐色的口罩上方，一对眼神疲惫的眼睛吃惊地望着我，我的母亲的眼睛……\n母亲说完，立刻又坐了下去，立刻又弯曲了背，立刻又将头俯在缝纫机板上了，立刻又陷入了忙碌……\n那一天我第一次发现，母亲原来是那么瘦小！那一天我第一次觉得自己长大了，应该是一个大人了。我鼻子一酸，攥着钱跑了出去……", tags:["亲情","成长","感恩","感慨"], keywords:["母亲","工厂","辛苦","成长","感恩"] },
+
+  // ── 名言警句 ──
+  { type:"quote", title:"学而时习之", author:"孔子《论语》", dynasty:"春秋", full_text:"学而时习之，不亦说乎？有朋自远方来，不亦乐乎？人不知而不愠，不亦君子乎？", tags:["努力","成长","豁达"], keywords:["学习","朋友","君子","快乐"] },
+  { type:"quote", title:"三人行，必有我师", author:"孔子《论语》", dynasty:"春秋", full_text:"三人行，必有我师焉。择其善者而从之，其不善者而改之。", tags:["成长","努力"], keywords:["学习","谦虚","成长"] },
+  { type:"quote", title:"吾日三省吾身", author:"曾子《论语》", dynasty:"春秋", full_text:"吾日三省吾身：为人谋而不忠乎？与朋友交而不信乎？传不习乎？", tags:["成长","努力","感慨"], keywords:["反省","忠诚","诚信","成长"] },
+  { type:"quote", title:"知之为知之", author:"孔子《论语》", dynasty:"春秋", full_text:"知之为知之，不知为不知，是知也。", tags:["成长","努力"], keywords:["诚实","学习","智慧"] },
+  { type:"quote", title:"温故而知新", author:"孔子《论语》", dynasty:"春秋", full_text:"温故而知新，可以为师矣。", tags:["成长","努力","时间"], keywords:["学习","复习","成长"] },
+  { type:"quote", title:"逝者如斯夫", author:"孔子《论语》", dynasty:"春秋", full_text:"逝者如斯夫，不舍昼夜。", tags:["时间","感慨"], keywords:["时间","流逝","珍惜"] },
+  { type:"quote", title:"己所不欲，勿施于人", author:"孔子《论语》", dynasty:"春秋", full_text:"己所不欲，勿施于人。在邦无怨，在家无怨。", tags:["成长","感慨"], keywords:["仁义","待人","道德"] },
+  { type:"quote", title:"生于忧患，死于安乐", author:"孟子", dynasty:"战国", full_text:"故天将降大任于是人也，必先苦其心志，劳其筋骨，饿其体肤，空乏其身，行拂乱其所为，所以动心忍性，曾益其所不能。\n人恒过，然后能改；困于心，衡于虑，而后作；征于色，发于声，而后喻。入则无法家拂士，出则无敌国外患者，国恒亡。然后知生于忧患而死于安乐也。", tags:["努力","勇气","成长"], keywords:["磨难","成长","坚持","奋斗"] },
+  { type:"quote", title:"富贵不能淫", author:"孟子", dynasty:"战国", full_text:"富贵不能淫，贫贱不能移，威武不能屈，此之谓大丈夫。", tags:["勇气","努力"], keywords:["大丈夫","坚持","气节","品格"] },
+  { type:"quote", title:"鱼我所欲也", author:"孟子", dynasty:"战国", full_text:"鱼，我所欲也；熊掌，亦我所欲也。二者不可得兼，舍鱼而取熊掌者也。生，亦我所欲也；义，亦我所欲也。二者不可得兼，舍生而取义者也。", tags:["勇气","成长"], keywords:["取舍","义气","生死","选择"] },
+  { type:"quote", title:"天时不如地利", author:"孟子", dynasty:"战国", full_text:"天时不如地利，地利不如人和。", tags:["努力","成长"], keywords:["团结","人心","合作"] },
+  { type:"quote", title:"北冥有鱼", author:"庄子", dynasty:"战国", full_text:"北冥有鱼，其名为鲲。鲲之大，不知其几千里也；化而为鸟，其名为鹏。鹏之背，不知其几千里也；怒而飞，其翼若垂天之云。是鸟也，海运则将徙于南冥。南冥者，天池也。", tags:["豁达","勇气","感慨"], keywords:["鲲鹏","志向","自由","广阔"] },
+  { type:"quote", title:"知足者富", author:"老子《道德经》", dynasty:"春秋", full_text:"知人者智，自知者明。胜人者有力，自胜者强。知足者富，强行者有志。不失其所者久，死而不亡者寿。", tags:["豁达","成长","感慨"], keywords:["自知","知足","坚持","智慧"] },
+  { type:"quote", title:"上善若水", author:"老子《道德经》", dynasty:"春秋", full_text:"上善若水。水善利万物而不争，处众人之所恶，故几于道。居善地，心善渊，与善仁，言善信，正善治，事善能，动善时。夫唯不争，故无尤。", tags:["豁达","感慨"], keywords:["水","谦逊","处世","道"] },
+  { type:"quote", title:"千里之行，始于足下", author:"老子《道德经》", dynasty:"春秋", full_text:"合抱之木，生于毫末；九层之台，起于累土；千里之行，始于足下。", tags:["努力","成长"], keywords:["积累","坚持","开始","行动"] },
+  { type:"quote", title:"业精于勤", author:"韩愈", dynasty:"唐", full_text:"业精于勤，荒于嬉；行成于思，毁于随。", tags:["努力","成长"], keywords:["勤奋","学习","思考","坚持"] },
+  { type:"quote", title:"少壮不努力", author:"《长歌行》汉乐府", dynasty:"汉", full_text:"青青园中葵，朝露待日晞。阳春布德泽，万物生光辉。常恐秋节至，焜黄华叶衰。百川东到海，何时复西归？少壮不努力，老大徒伤悲。", tags:["努力","时间","成长"], keywords:["珍惜时间","努力","青春","奋斗"] },
+  { type:"quote", title:"海内存知己", author:"王勃", dynasty:"唐", full_text:"海内存知己，天涯若比邻。无为在歧路，儿女共沾巾。", tags:["离别","友情","豁达"], keywords:["友情","离别","豁达","知己"] },
+  { type:"quote", title:"人生自古谁无死", author:"文天祥", dynasty:"宋", full_text:"辛苦遭逢起一经，干戈寥落四周星。山河破碎风飘絮，身世浮沉雨打萍。惶恐滩头说惶恐，零丁洋里叹零丁。人生自古谁无死？留取丹心照汗青。", tags:["勇气","感慨","努力"], keywords:["气节","牺牲","忠诚","勇气"] },
+];
+
+// ─── 备用诗词（CDN 失败时使用）────────────────────────
+const FALLBACK_POEMS = [
+  { type:"poem", title:"静夜思", author:"李白", dynasty:"唐", full_text:"床前明月光，疑是地上霜。举头望明月，低头思故乡。", tags:["思乡","时间"], keywords:["月","故乡","思念"] },
+  { type:"poem", title:"登鹳雀楼", author:"王之涣", dynasty:"唐", full_text:"白日依山尽，黄河入海流。欲穷千里目，更上一层楼。", tags:["努力","豁达","感慨"], keywords:["登高","远望","进取"] },
+  { type:"poem", title:"春晓", author:"孟浩然", dynasty:"唐", full_text:"春眠不觉晓，处处闻啼鸟。夜来风雨声，花落知多少。", tags:["自然","时间","感慨"], keywords:["春天","花","鸟"] },
+  { type:"poem", title:"将进酒", author:"李白", dynasty:"唐", full_text:"君不见，黄河之水天上来，奔流到海不复回。君不见，高堂明镜悲白发，朝如青丝暮成雪。人生得意须尽欢，莫使金樽空对月。天生我材必有用，千金散尽还复来。", tags:["豁达","时间","勇气"], keywords:["豪迈","人生","及时行乐"] },
+  { type:"poem", title:"水调歌头", author:"苏轼", dynasty:"宋", full_text:"明月几时有？把酒问青天。不知天上宫阙，今夕是何年。我欲乘风归去，又恐琼楼玉宇，高处不胜寒。起舞弄清影，何似在人间。转朱阁，低绮户，照无眠。不应有恨，何事长向别时圆？人有悲欢离合，月有阴晴圆缺，此事古难全。但愿人长久，千里共婵娟。", tags:["思乡","离别","豁达","时间"], keywords:["月","思念","豁达","中秋"] },
+  { type:"poem", title:"虞美人", author:"李煜", dynasty:"五代", full_text:"春花秋月何时了？往事知多少。小楼昨夜又东风，故国不堪回首月明中。雕栏玉砌应犹在，只是朱颜改。问君能有几多愁？恰似一江春水向东流。", tags:["感慨","时间","思乡","孤独"], keywords:["愁","往事","春水","时间"] },
+  { type:"poem", title:"念奴娇·赤壁怀古", author:"苏轼", dynasty:"宋", full_text:"大江东去，浪淘尽，千古风流人物。故垒西边，人道是，三国周郎赤壁。乱石穿空，惊涛拍岸，卷起千堆雪。江山如画，一时多少豪杰。遥想公瑾当年，小乔初嫁了，雄姿英发。羽扇纶巾，谈笑间，樯橹灰飞烟灭。故国神游，多情应笑我，早生华发。人生如梦，一尊还酹江月。", tags:["豁达","感慨","时间"], keywords:["豪情","时间","人生如梦"] },
+  { type:"poem", title:"送元二使安西", author:"王维", dynasty:"唐", full_text:"渭城朝雨浥轻尘，客舍青青柳色新。劝君更尽一杯酒，西出阳关无故人。", tags:["离别","思乡"], keywords:["送别","离别","友情","酒"] },
+  { type:"poem", title:"黄鹤楼送孟浩然之广陵", author:"李白", dynasty:"唐", full_text:"故人西辞黄鹤楼，烟花三月下扬州。孤帆远影碧空尽，唯见长江天际流。", tags:["离别","感慨"], keywords:["送别","离别","长江","孤帆"] },
+  { type:"poem", title:"游子吟", author:"孟郊", dynasty:"唐", full_text:"慈母手中线，游子身上衣。临行密密缝，意恐迟迟归。谁言寸草心，报得三春晖。", tags:["亲情","思乡","感恩"], keywords:["母亲","游子","思念","感恩"] },
+];
+
+// ─── 工具函数 ─────────────────────────────────────────────
+function showToast(msg, duration = 2200) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+
+function formatDate(d = new Date()) {
+  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+}
+function formatShort(d = new Date()) {
+  return `${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+function setTheme(theme) {
+  STATE.currentTheme = theme;
+  document.body.setAttribute('data-theme', theme === 'default' ? '' : theme);
+  document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+  const map = { default: 0, night: 1, ink: 2 };
+  document.querySelectorAll('.theme-btn')[map[theme]]?.classList.add('active');
+}
+
+function setSkin(skin) {
+  STATE.currentSkin = skin;
+  document.getElementById('resonanceCard').setAttribute('data-skin', skin);
+  document.querySelectorAll('.skin-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+function setTypeFilter(type) {
+  STATE.typeFilter = type;
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.type-btn[data-type="${type}"]`)?.classList.add('active');
+}
+
+function showSection(id) {
+  const el = document.getElementById(id);
+  if (el) { el.classList.add('visible'); }
+}
+function hideSection(id) {
+  const el = document.getElementById(id);
+  if (el) { el.classList.remove('visible'); }
+}
+
+// ─── 情绪检测 ─────────────────────────────────────────────
+function detectMoods(text) {
+  const found = new Set();
+  for (const [word, tag] of Object.entries(MOOD_MAP)) {
+    if (text.includes(word)) found.add(tag);
+  }
+  return [...found].slice(0, 5);
+}
+
+function onInputChange(el) {
+  const text = el.value;
+  document.getElementById('charCount').textContent = `${text.length} 字`;
+  const moods = detectMoods(text);
+  const chips = document.getElementById('moodChips');
+  chips.innerHTML = moods.map(m =>
+    `<span class="mood-chip" onclick="appendMood('${m}')" title="点击追加到输入">${m}</span>`
+  ).join('');
+  const btn = document.getElementById('searchBtn');
+  btn.disabled = text.trim().length < 5 || !STATE.dataReady;
+}
+
+function appendMood(mood) {
+  const el = document.getElementById('userInput');
+  if (!el.value.includes(mood)) {
+    el.value += (el.value ? '，' : '') + mood;
+    onInputChange(el);
+  }
+}
+
+// ─── 数据加载 ─────────────────────────────────────────────
+async function loadData() {
+  const dot  = document.getElementById('dataDot');
+  const text = document.getElementById('dataStatusText');
+  const bar  = document.getElementById('loadingBar');
+  bar.classList.add('active');
+
+  // 先加入内置散文/名言
+  const proseItems = BUILTIN_PROSE.map(p => normalizeItem(p));
+  STATE.poems.push(...proseItems);
+
+  let loaded = 0;
+  const total = DATA_SOURCES.length;
+
+  for (const src of DATA_SOURCES) {
+    try {
+      text.textContent = `正在加载数据库 (${loaded+1}/${total})…`;
+      const res  = await fetch(src.url, { signal: AbortSignal.timeout(12000) });
+      const data = await res.json();
+      let items;
+      if (src.type === 'quote') {
+        // 论语特殊格式处理
+        items = [];
+        if (Array.isArray(data)) {
+          data.forEach(chapter => {
+            if (Array.isArray(chapter.paragraphs)) {
+              chapter.paragraphs.forEach(p => {
+                if (p && p.length > 4) {
+                  items.push(normalizeItem({
+                    type: 'quote',
+                    title: `论语·${chapter.chapter || ''}`,
+                    author: '孔子',
+                    dynasty: '春秋',
+                    full_text: p,
+                    tags: autoTag(p),
+                    keywords: [],
+                  }));
+                }
+              });
+            }
+          });
+        }
+      } else {
+        items = parseSource(data, src.type);
+      }
+      STATE.poems.push(...items);
+      loaded++;
+      updateStats();
+    } catch(e) {
+      console.warn('CDN 加载失败:', src.url, e.message);
+    }
+  }
+
+  if (STATE.poems.filter(p => p.type === 'poem').length < 50) {
+    STATE.poems.push(...FALLBACK_POEMS.map(p => normalizeItem(p)));
+    showToast('网络受限，已启用内置诗词库');
+  }
+
+  bar.classList.remove('active');
+  dot.className = 'data-dot ready';
+  const total2 = STATE.poems.length;
+  text.textContent = `内容库已就绪（共 ${total2} 条）`;
+  document.getElementById('dataStats').style.display = 'flex';
+  updateStats();
+  STATE.dataReady = true;
+
+  const userInput = document.getElementById('userInput');
+  if (userInput.value.trim().length >= 5) {
+    document.getElementById('searchBtn').disabled = false;
+  } else {
+    document.getElementById('searchBtn').disabled = false;
+  }
+
+  showDailyBanner();
+  renderHistory();
+  renderFav();
+}
+
+function parseSource(data, type) {
+  const arr = Array.isArray(data) ? data : (data.paragraphs || []);
+  return arr.slice(0, 1200).map(item => {
+    if (type === 'tang' || type === 'song') {
+      const paras = Array.isArray(item.paragraphs) ? item.paragraphs : [];
+      return normalizeItem({
+        type: 'poem',
+        title: item.title || '无题',
+        author: item.author || '佚名',
+        dynasty: type === 'tang' ? '唐' : '宋',
+        full_text: paras.join(''),
+        tags: autoTag(paras.join('') + (item.title||'')),
+        keywords: [],
+      });
+    } else if (type === 'ci') {
+      const paras = Array.isArray(item.paragraphs) ? item.paragraphs : [];
+      return normalizeItem({
+        type: 'poem',
+        title: item.rhythmic || item.title || '词',
+        author: item.author || '佚名',
+        dynasty: '宋',
+        full_text: paras.join(''),
+        tags: autoTag(paras.join('') + (item.rhythmic||'')),
+        keywords: [],
+      });
+    } else if (type === 'quote') {
+      // 论语格式
+      const chapters = Array.isArray(data) ? data : [];
+      return null; // handled below
+    }
+    return null;
+  }).filter(Boolean);
+}
+
+async function loadLunyu() {
+  // 论语单独处理
+  try {
+    const res  = await fetch(DATA_SOURCES.find(s=>s.type==='quote').url, { signal: AbortSignal.timeout(10000) });
+    const data = await res.json();
+    const items = [];
+    if (Array.isArray(data)) {
+      data.forEach(chapter => {
+        if (Array.isArray(chapter.paragraphs)) {
+          chapter.paragraphs.forEach(p => {
+            items.push(normalizeItem({
+              type: 'quote',
+              title: `论语·${chapter.chapter || ''}`,
+              author: '孔子',
+              dynasty: '春秋',
+              full_text: p,
+              tags: autoTag(p),
+              keywords: [],
+            }));
+          });
+        }
+      });
+    }
+    return items;
+  } catch(e) { return []; }
+}
+
+function normalizeItem(item) {
+  return {
+    type:      item.type || 'poem',
+    title:     item.title || '无题',
+    author:    item.author || '佚名',
+    dynasty:   item.dynasty || '',
+    full_text: (item.full_text || '').replace(/[，。！？；：、]/g, m => m + ' ').trim(),
+    raw_text:  item.full_text || '',
+    tags:      item.tags || [],
+    keywords:  item.keywords || [],
+    search_str: `${item.title} ${item.author} ${item.full_text} ${(item.tags||[]).join(' ')} ${(item.keywords||[]).join(' ')}`,
+  };
+}
+
+function autoTag(text) {
+  const tags = [];
+  for (const [tag, kws] of Object.entries(TAG_KEYWORDS)) {
+    if (kws.some(k => text.includes(k))) tags.push(tag);
+  }
+  return tags.slice(0, 4);
+}
+
+function updateStats() {
+  const poems  = STATE.poems.filter(p => p.type === 'poem').length;
+  const prose  = STATE.poems.filter(p => p.type === 'prose').length;
+  const quotes = STATE.poems.filter(p => p.type === 'quote').length;
+  document.getElementById('statPoem').textContent  = `诗词 ${poems}`;
+  document.getElementById('statProse').textContent = `散文 ${prose}`;
+  document.getElementById('statQuote').textContent = `名言 ${quotes}`;
+}
+
+// ─── 今日推荐 ─────────────────────────────────────────────
+function showDailyBanner() {
+  const pool = STATE.poems.filter(p => p.full_text && p.full_text.length > 10);
+  if (!pool.length) return;
+  const seed = Math.floor(Date.now() / 86400000);
+  const item = pool[seed % pool.length];
+  const excerpt = item.raw_text.slice(0, 40) + (item.raw_text.length > 40 ? '…' : '');
+  document.getElementById('dailyText').textContent   = excerpt;
+  document.getElementById('dailySource').textContent = `——${item.title}  ${item.dynasty ? item.dynasty + ' · ' : ''}${item.author}`;
+  document.getElementById('dailyBanner')._item = item;
+}
+
+function loadDaily() {
+  const item = document.getElementById('dailyBanner')._item;
+  if (!item) return;
+  const el = document.getElementById('userInput');
+  el.value = `今日读到「${item.title}」，${item.raw_text.slice(0, 20)}……`;
+  onInputChange(el);
+  showToast('已填入今日推荐，可直接搜索');
+}
+
+// ─── 搜索 ─────────────────────────────────────────────────
+function startSearch() {
+  const query = document.getElementById('userInput').value.trim();
+  if (!query || query.length < 5) { showToast('请至少输入 5 个字'); return; }
+
+  document.getElementById('statusText').textContent = '搜索中…';
+  document.getElementById('searchBtn').disabled = true;
+
+  setTimeout(() => {
+    const results = fuzzySearch(query);
+    STATE.candidates = results;
+    STATE.selectedItem = results[0] || null;
+    renderCandidates(results);
+    document.getElementById('statusText').textContent = `找到 ${results.length} 条相关内容`;
+    document.getElementById('searchBtn').disabled = false;
+    showSection('candidatesSection');
+    showSection('generateSection');
+    hideSection('resultSection');
+    document.getElementById('candidatesSection').scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }, 80);
+}
+
+function fuzzySearch(query) {
+  const moods = detectMoods(query);
+  const filter = STATE.typeFilter;
+
+  let pool = STATE.poems;
+  if (filter !== 'all') pool = pool.filter(p => p.type === filter);
+
+  // 评分
+  const scored = pool.map(item => {
+    let score = 0;
+    // fuzzball 匹配
+    if (window.fuzzball) {
+      score = fuzzball.partial_ratio(query, item.search_str);
+    } else {
+      // 简单关键词匹配
+      const words = query.split('').filter(c => c.trim());
+      words.forEach(w => { if (item.search_str.includes(w)) score += 3; });
+    }
+    // 情绪标签加权
+    moods.forEach(m => { if (item.tags.includes(m)) score += 18; });
+    // 关键词加权
+    item.keywords.forEach(k => { if (query.includes(k)) score += 12; });
+    // 内容长度适中加权（太短的内容降权）
+    if (item.raw_text.length < 8) score -= 10;
+    return { item, score };
+  });
+
+  return scored
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5)
+    .map(s => ({ ...s.item, _score: s.score }));
+}
+
+// ─── 渲染候选卡片 ─────────────────────────────────────────
+function renderCandidates(items) {
+  const grid = document.getElementById('candidatesGrid');
+  const sub  = document.getElementById('candidatesSub');
+  sub.textContent = `请选择最契合的一首`;
+
+  if (!items.length) {
+    grid.innerHTML = '<p style="color:var(--ink3);font-size:13px;padding:16px">未找到相关内容，请尝试换一种描述方式</p>';
+    return;
+  }
+
+  const maxScore = items[0]._score || 1;
+  grid.innerHTML = items.map((item, i) => {
+    const pct = Math.min(99, Math.round((item._score / maxScore) * 100 * 0.4 + 60));
+    const badgeClass = item.type === 'poem' ? 'badge-poem' : item.type === 'prose' ? 'badge-prose' : 'badge-quote';
+    const badgeText  = item.type === 'poem' ? '诗词' : item.type === 'prose' ? '散文' : '名言';
+    const excerpt = item.raw_text.slice(0, 60) + (item.raw_text.length > 60 ? '…' : '');
+    const metaStr = [item.dynasty ? item.dynasty + ' · ' : '', item.author].join('');
+    return `
+    <div class="candidate-card ${i===0?'selected':''}" onclick="selectCandidate(this, ${i})">
+      <span class="candidate-score">${pct}%</span>
+      <span class="candidate-type-badge ${badgeClass}">${badgeText}</span>
+      <div class="candidate-title">${item.title}</div>
+      <div class="candidate-meta">${metaStr}</div>
+      <div class="candidate-excerpt">${excerpt}</div>
+      <div class="candidate-tags">${(item.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      <span class="expand-btn" onclick="event.stopPropagation();showFullText(${i})">查看全文 ›</span>
+    </div>`;
+  }).join('');
+}
+
+function selectCandidate(el, idx) {
+  document.querySelectorAll('.candidate-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  STATE.selectedItem = STATE.candidates[idx];
+}
+
+// ─── 全文弹窗 ─────────────────────────────────────────────
+function showFullText(idx) {
+  const item = STATE.candidates[idx];
+  if (!item) return;
+  document.getElementById('modalTitle').textContent = `《${item.title}》`;
+  document.getElementById('modalMeta').textContent  = `${item.dynasty ? item.dynasty + ' · ' : ''}${item.author}`;
+  document.getElementById('modalBody').textContent  = item.raw_text;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+function closeModalIfOutside(e) { if (e.target.id === 'modalOverlay') closeModal(); }
+
+// ─── 生成卡片 ─────────────────────────────────────────────
+async function generateCard() {
+  const item  = STATE.selectedItem;
+  const query = document.getElementById('userInput').value.trim();
+  if (!item) { showToast('请先选择一首诗词或文章'); return; }
+
+  const btn = document.getElementById('generateBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span>&#9679;</span> 生成中…';
+
+  let interp = null;
+  try {
+    interp = await callAI(item, query);
+  } catch(e) {
+    console.warn('AI 调用失败，使用模板降级', e);
+  }
+  if (!interp) interp = buildTemplate(item, query);
+
+  STATE.currentCard = { item, query, interp };
+  renderCard(item, query, interp);
+  saveHistory(item, query);
+
+  btn.disabled = false;
+  btn.innerHTML = '<span>&#10022;</span> 生成共鸣卡片';
+  showSection('resultSection');
+  document.getElementById('resultSection').scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+// ─── AI 调用 ──────────────────────────────────────────────
+async function callAI(item, query) {
+  const typeLabel = item.type === 'poem' ? '这首诗词' : item.type === 'prose' ? '这段散文/课文' : '这句名言';
+  const prompt = `你是一个温柔的文学解读者。用户写道："${query}"。他找到了${typeLabel}：《${item.title}》（${item.author}）："${item.raw_text.slice(0,80)}"。
+请用JSON格式返回三段解读（每段50-80字，语气温暖自然，不要说教）：
+{"childhood":"小时候读这段文字的理解（从孩子视角）","now":"现在再读的理解（结合用户的心境）","resonance":"这段文字与用户心境的共鸣点（一句话点睛）"}
+只返回JSON，不要其他内容。`;
+
+  const encoded = encodeURIComponent(prompt);
+  const url = `https://text.pollinations.ai/${encoded}?model=openai&json=true`;
+  const res  = await fetch(url, { signal: AbortSignal.timeout(18000) });
+  const text = await res.text();
+  const match = text.match(/\{[\s\S]*\}/);
+  if (!match) throw new Error('no json');
+  const obj = JSON.parse(match[0]);
+  if (!obj.childhood || !obj.now || !obj.resonance) throw new Error('incomplete');
+  return obj;
+}
+
+// ─── 模板降级 ─────────────────────────────────────────────
+function buildTemplate(item, query) {
+  const tag = (item.tags || [])[0] || 'default';
+  const tpl = TEMPLATES[tag] || TEMPLATES['default'];
+  return {
+    childhood: tpl.childhood,
+    now: tpl.now.replace('你今天经历的', query.slice(0, 15) + '…'),
+    resonance: tpl.resonance,
+  };
+}
+
+// ─── 渲染卡片 ─────────────────────────────────────────────
+function renderCard(item, query, interp) {
+  const card = document.getElementById('resonanceCard');
+  card.classList.remove('card-reveal');
+  void card.offsetWidth; // reflow
+  card.classList.add('card-reveal');
+
+  const badgeClass = item.type === 'poem' ? 'badge-poem' : item.type === 'prose' ? 'badge-prose' : 'badge-quote';
+  const badgeText  = item.type === 'poem' ? '诗词' : item.type === 'prose' ? '散文课文' : '名言警句';
+  document.getElementById('cardTypeBadge').className = `card-type-badge ${badgeClass}`;
+  document.getElementById('cardTypeBadge').textContent = badgeText;
+
+  document.getElementById('cardTitle').textContent = `《${item.title}》`;
+  document.getElementById('cardMeta').textContent  = `${item.dynasty ? item.dynasty + ' · ' : ''}${item.author}`;
+
+  const poemEl = document.getElementById('cardPoemText');
+  poemEl.textContent = item.raw_text;
+  poemEl.className = `card-poem-text ${item.type === 'prose' ? 'prose-style' : ''}`;
+
+  document.getElementById('cardChildhood').textContent = interp.childhood;
+  document.getElementById('cardNow').textContent       = interp.now;
+  document.getElementById('cardResonance').textContent = interp.resonance;
+  document.getElementById('cardUserInput').textContent = query.slice(0, 50) + (query.length > 50 ? '…' : '');
+  document.getElementById('cardDate').textContent      = formatDate();
+}
+
+// ─── 保存图片 ─────────────────────────────────────────────
+async function saveAsImage() {
+  const card = document.getElementById('resonanceCard');
+  showToast('正在生成图片…');
+  try {
+    const canvas = await html2canvas(card, {
+      scale: 2.5,
+      useCORS: true,
+      backgroundColor: null,
+      logging: false,
+    });
+    const link = document.createElement('a');
+    const item = STATE.currentCard?.item;
+    link.download = `朝花夕拾_${item?.title || '共鸣卡片'}_${new Date().toLocaleDateString('zh-CN').replace(/\//g,'-')}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    showToast('图片已保存');
+  } catch(e) {
+    showToast('保存失败，请截图保存');
+  }
+}
+
+// ─── 复制文案 ─────────────────────────────────────────────
+function copyShareText() {
+  const card = STATE.currentCard;
+  if (!card) return;
+  const { item, query, interp } = card;
+  const text = `【朝花夕拾 · 今日拾得】\n\n《${item.title}》${item.dynasty ? ' ' + item.dynasty + ' · ' : ' '}${item.author}\n\n${item.raw_text}\n\n小时候的理解：${interp.childhood}\n\n现在的理解：${interp.now}\n\n共鸣点：${interp.resonance}\n\n——你写道：${query.slice(0,30)}…`;
+  navigator.clipboard.writeText(text).then(() => showToast('文案已复制到剪贴板')).catch(() => showToast('复制失败，请手动复制'));
+}
+
+// ─── 重新生成 ─────────────────────────────────────────────
+async function regenerate() {
+  const card = STATE.currentCard;
+  if (!card) return;
+  const { item, query } = card;
+  const btn = document.querySelector('.btn-regen');
+  btn.disabled = true;
+  btn.textContent = '生成中…';
+  let interp = null;
+  try { interp = await callAI(item, query); } catch(e) {}
+  if (!interp) interp = buildTemplate(item, query);
+  STATE.currentCard.interp = interp;
+  renderCard(item, query, interp);
+  btn.disabled = false;
+  btn.innerHTML = '&#8635; 换一种解读';
+  showToast('已换一种解读');
+}
+
+// ─── 清空 ─────────────────────────────────────────────────
+function clearAll() {
+  document.getElementById('userInput').value = '';
+  document.getElementById('charCount').textContent = '0 字';
+  document.getElementById('moodChips').innerHTML = '';
+  document.getElementById('statusText').textContent = '';
+  hideSection('candidatesSection');
+  hideSection('generateSection');
+  hideSection('resultSection');
+  STATE.candidates = [];
+  STATE.selectedItem = null;
+  STATE.currentCard = null;
+  document.getElementById('userInput').focus();
+}
+
+// ─── 示例心境 ─────────────────────────────────────────────
+const EXAMPLES = [
+  "今天送别了一位多年的老朋友，心里空落落的，不知道什么时候才能再见…",
+  "最近工作压力很大，感觉自己像一叶扁舟，随波逐流，不知道方向在哪里…",
+  "春天来了，看到路边的花开了，心里莫名有一种感动，觉得生活还是很美好的。",
+  "今天翻出了小时候的照片，突然很想念外婆院子里的桂花树，那时候的夏天好长。",
+  "快要毕业了，和同学们一起吃了最后一顿饭，大家都说要保持联系，但心里知道，有些人可能就此散了。",
+  "最近总是睡不着，脑子里转的都是那些还没解决的事，感觉自己越来越不像自己了。",
+  "今天一个人走在街上，看到路边有对老夫妻手牵手散步，突然觉得很温暖，也有点羡慕。",
+  "刚刚读完一本书，最后一页合上的那一刻，有种说不清楚的空落感，像是送走了一个朋友。",
+];
+let exampleIdx = 0;
+function showExample() {
+  const el = document.getElementById('userInput');
+  el.value = EXAMPLES[exampleIdx % EXAMPLES.length];
+  exampleIdx++;
+  onInputChange(el);
+  showToast('已填入示例心境，可直接搜索');
+}
+
+// ─── 历史记录 ─────────────────────────────────────────────
+function saveHistory(item, query) {
+  let hist = JSON.parse(localStorage.getItem('zhaohuas_history') || '[]');
+  hist.unshift({ title: item.title, author: item.author, dynasty: item.dynasty, type: item.type, query, time: Date.now() });
+  hist = hist.slice(0, 10);
+  localStorage.setItem('zhaohuas_history', JSON.stringify(hist));
+  renderHistory();
+}
+
+function renderHistory() {
+  const hist = JSON.parse(localStorage.getItem('zhaohuas_history') || '[]');
+  const panel = document.getElementById('historyPanel');
+  const list  = document.getElementById('historyList');
+  if (!hist.length) { panel.style.display = 'none'; return; }
+  panel.style.display = 'block';
+  list.innerHTML = hist.map((h, i) => `
+    <div class="panel-item" onclick="reloadHistory(${i})">
+      <div class="panel-item-content">
+        <div class="panel-item-text">${h.query.slice(0,28)}…</div>
+        <div class="panel-item-poem">《${h.title}》${h.dynasty ? h.dynasty + ' · ' : ''}${h.author}</div>
+      </div>
+      <div class="panel-item-time">${formatShort(new Date(h.time))}</div>
+      <span class="panel-item-del" onclick="event.stopPropagation();deleteHistory(${i})" title="删除">×</span>
+    </div>`).join('');
+  updateBottomPanels();
+}
+
+function reloadHistory(i) {
+  const hist = JSON.parse(localStorage.getItem('zhaohuas_history') || '[]');
+  const h = hist[i];
+  if (!h) return;
+  const el = document.getElementById('userInput');
+  el.value = h.query;
+  onInputChange(el);
+  showToast('已恢复历史记录，可重新搜索');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function deleteHistory(i) {
+  let hist = JSON.parse(localStorage.getItem('zhaohuas_history') || '[]');
+  hist.splice(i, 1);
+  localStorage.setItem('zhaohuas_history', JSON.stringify(hist));
+  renderHistory();
+}
+
+// ─── 收藏 ─────────────────────────────────────────────────
+function toggleFav() {
+  const card = STATE.currentCard;
+  if (!card) return;
+  let favs = JSON.parse(localStorage.getItem('zhaohuas_favs') || '[]');
+  const key = card.item.title + card.item.author;
+  const idx = favs.findIndex(f => f.key === key);
+  if (idx >= 0) {
+    favs.splice(idx, 1);
+    showToast('已取消收藏');
+  } else {
+    favs.unshift({ key, title: card.item.title, author: card.item.author, dynasty: card.item.dynasty, type: card.item.type, query: card.query, time: Date.now() });
+    favs = favs.slice(0, 20);
+    showToast('已收藏');
+  }
+  localStorage.setItem('zhaohuas_favs', JSON.stringify(favs));
+  renderFav();
+}
+
+function renderFav() {
+  const favs  = JSON.parse(localStorage.getItem('zhaohuas_favs') || '[]');
+  const panel = document.getElementById('favPanel');
+  const list  = document.getElementById('favList');
+  if (!favs.length) { panel.style.display = 'none'; updateBottomPanels(); return; }
+  panel.style.display = 'block';
+  list.innerHTML = favs.map((f, i) => `
+    <div class="panel-item">
+      <div class="panel-item-content">
+        <div class="panel-item-text">《${f.title}》${f.dynasty ? f.dynasty + ' · ' : ''}${f.author}</div>
+        <div class="panel-item-poem">${f.query.slice(0,24)}…</div>
+      </div>
+      <div class="panel-item-time">${formatShort(new Date(f.time))}</div>
+      <span class="panel-item-del" onclick="deleteFav(${i})" title="取消收藏">×</span>
+    </div>`).join('');
+  updateBottomPanels();
+}
+
+function deleteFav(i) {
+  let favs = JSON.parse(localStorage.getItem('zhaohuas_favs') || '[]');
+  favs.splice(i, 1);
+  localStorage.setItem('zhaohuas_favs', JSON.stringify(favs));
+  renderFav();
+}
+
+function updateBottomPanels() {
+  const hp = document.getElementById('historyPanel');
+  const fp = document.getElementById('favPanel');
+  const bp = document.getElementById('bottomPanels');
+  const show = hp.style.display !== 'none' || fp.style.display !== 'none';
+  bp.style.display = show ? 'grid' : 'none';
+}
+
+// ─── 键盘快捷键 ───────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    if (!document.getElementById('searchBtn').disabled) startSearch();
+  }
+  if (e.key === 'Escape') closeModal();
+});
+
+// ─── 初始化 ───────────────────────────────────────────────
+(async function init() {
+  // 恢复主题
+  const savedTheme = localStorage.getItem('zhaohuas_theme') || 'default';
+  setTheme(savedTheme);
+
+  // 监听主题变化并保存
+  document.querySelectorAll('.theme-btn').forEach((btn, i) => {
+    const themes = ['default','night','ink'];
+    btn.addEventListener('click', () => {
+      localStorage.setItem('zhaohuas_theme', themes[i]);
+    });
+  });
+
+  await loadData();
+})();
+</script>
+</body>
+</html>
